@@ -1,0 +1,41 @@
+{
+  "rules": {
+    "rooms": {
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((!data.exists() && newData.child('owner').val() === auth.uid) || data.child('owner').val() === auth.uid)",
+        "players": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && data.parent().parent().exists()",
+            "team": {
+              ".validate": "newData.isNumber() && (root.child('rooms/' + $code + '/owner').val() === auth.uid || !data.exists() || (root.child('rooms/' + $code + '/game/phase').val() === 'lobby' && root.child('rooms/' + $code + '/game/teamsLocked').val() !== true))"
+            },
+            "name": { ".validate": "newData.isString() && newData.val().length <= 12" }
+          }
+        },
+        "subs": {
+          "$lvl": {
+            "$id": {
+              ".write": "auth != null && !data.exists() && newData.child('uid').val() === auth.uid && root.child('rooms/' + $code + '/game/levelKey').val() === $lvl && newData.child('team').val() === root.child('rooms/' + $code + '/players/' + auth.uid + '/team').val() && (root.child('rooms/' + $code + '/game/status').val() === 'open' || (root.child('rooms/' + $code + '/game/status').val() === 'reveal' && !newData.child('choice').exists() && !newData.child('text').exists()))",
+              "at": { ".validate": "newData.val() === now" }
+            }
+          }
+        },
+        "hintReq": {
+          "$lvl": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('rooms/' + $code + '/game/levelKey').val() === $lvl",
+              ".validate": "newData.val() === now"
+            }
+          }
+        },
+        "soupQ": {
+          "$id": {
+            ".write": "auth != null && !data.exists() && newData.child('uid').val() === auth.uid && root.child('rooms/' + $code + '/game/status').val() === 'open'",
+            ".validate": "newData.child('text').isString() && newData.child('text').val().length <= 100 && newData.child('team').val() === root.child('rooms/' + $code + '/players/' + auth.uid + '/team').val()"
+          }
+        }
+      }
+    }
+  }
+}
