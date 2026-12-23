@@ -18,6 +18,7 @@
 | `js/content.js` | **遊戲內容**：劇情、十關線索、答案、教師備註 |
 | `js/config.js` | **Firebase 設定**：正式上課前要填 |
 | `database.rules.json` | Firebase 安全規則 |
+| `img/` | 插圖用的 3D 圖示 |
 | 其他 `js/`、`css/` | 程式與樣式，不需要改 |
 
 ---
@@ -125,3 +126,4 @@
 - 🔊 朗讀用手機內建的語音，有些手機沒有中文語音就不會出聲。
 
 QR Code 產生器：qrcode-generator（Kazuhiko Arase，MIT License）。
+插圖裡的 3D 圖示：Microsoft Fluent Emoji（MIT License，授權條款在 `img/LICENSE-fluentui-emoji.txt`）。

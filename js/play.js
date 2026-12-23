@@ -1,5 +1,6 @@
 import { initStore } from './store.js';
-import { GAME, TEAMS, AVATARS, FINAL, lkey, $, esc, param, patch, fmtTime, remaining, members, teamCount, derive, shuffleSeeded, speak, glossHtml, teamOf, modeBanner, ranking } from './common.js';
+import { sceneFor, INTRO_SCENE, fillArt } from './art.js';
+import { GAME, TEAMS, AVATARS, FINAL, lkey, $, esc, param, patch, patchKeep, fmtTime, remaining, members, teamCount, derive, shuffleSeeded, speak, glossHtml, teamOf, modeBanner, ranking } from './common.js';
 
 const app = $('#app');
 let store, code, room = null, me = null;
@@ -113,12 +114,11 @@ function render() {
   patch($('#p-head'), `<header class="p-head" style="--c:${tm.color}"><span>${esc(me.avatar)} ${esc(me.name)}</span>
     <span class="badge">${tm.name} · ${tm.score} 分</span></header>`);
   const main = $('#p-main');
-  const before = main._html;
-  patch(main, mainHtml(teams, tm));
-  if (main._html !== before) {
+  if (patchKeep(main, mainHtml(teams, tm))) {
     for (const [id, v] of Object.entries(drafts)) { const el = document.getElementById(id); if (el && !el.value) el.value = v; }
   }
-  patch($('#p-status'), statusHtml(teams, tm));
+  patchKeep($('#p-status'), statusHtml(teams, tm));
+  fillArt(app, teams, room.game || {}, GAME.levels);
   const el = $('#timer');
   if (el) el.textContent = timerText();
 }
@@ -151,7 +151,7 @@ function mainHtml(teams, tm) {
     </section>`;
   }
   if (game.phase === 'intro') {
-    return `<section class="card"><h2>${esc(GAME.title)}</h2>${cardText(GAME.intro, 'story')}${glossHtml(GAME.introGloss)}</section>`;
+    return `<section class="card"><h2>${esc(GAME.title)}</h2><div class="art">${INTRO_SCENE}</div>${cardText(GAME.intro, 'story')}${glossHtml(GAME.introGloss)}</section>`;
   }
   if (game.phase === 'end') return '';
   const isFinal = game.phase === 'final';
@@ -161,7 +161,7 @@ function mainHtml(teams, tm) {
   const iAnswer = a && a.answerer === store.uid;
   const ansName = a ? (room.players?.[a.answerer]?.name || '?') : '';
   if (isFinal) {
-    const head = `<section class="card"><h2>🔐 最後的密碼 Final password</h2><p class="story">${esc(GAME.finalTask)}</p>`;
+    const head = `<section class="card"><h2>🔐 最後的密碼 Final password</h2><div id="chest" class="chest-wrap" data-keep="${r.solved ? 'chest-open' : 'chest-closed'}"></div><p class="story">${esc(GAME.finalTask)}</p>`;
     if (game.status === 'ready') return head + '<p class="wait">等老師開始 Waiting for the teacher…</p></section>';
     const tiles = shuffleSeeded(tm.chars, 'final' + me.team).map(([c]) => c);
     const missing = 10 - tiles.length;
@@ -176,7 +176,7 @@ function mainHtml(teams, tm) {
   }
   const lv = GAME.levels[l];
   let html = `<section class="card level"><div class="lv-top"><span class="tag">第 ${l + 1} 關 · ${esc(lv.grammar)}</span><span id="timer" class="timer"></span></div>
-    <h2>${esc(lv.title)}</h2>${cardText(lv.story, 'story')}<p class="task"><b>任務 Task：</b>${esc(lv.task)}</p>
+    <h2>${esc(lv.title)}</h2><div class="art">${sceneFor(l)}</div>${cardText(lv.story, 'story')}<p class="task"><b>任務 Task：</b>${esc(lv.task)}</p>
     <div class="pattern"><div>句型 Pattern：<b>${esc(lv.pattern)}</b></div><div class="muted">例句：${esc(lv.example)}</div></div>
     ${glossHtml(lv.gloss)}</section>`;
   if (game.status === 'ready') return html + '<p class="wait card">等老師開始 Waiting for the teacher…</p>';
@@ -254,6 +254,7 @@ function statusHtml(teams, tm) {
       ? `<section class="card reveal">答案 Answer：<b>${esc(GAME.finalAnswer)}</b></section>`
       : `<section class="card reveal">答案 Answer：<b>${esc(lv.options[lv.answer])}</b></section>`;
   }
+  html += '<section class="card"><h3>🗺️ 尋寶地圖 Map</h3><div id="map" class="map-wrap" data-keep="map"></div></section>';
   if (!isFinal) html += `<section class="card"><h3>你們的字 Your characters</h3><div class="tiles small">${tm.chars.map((c) => `<span class="tile">${esc(c)}</span>`).join('') || '<span class="muted">還沒有</span>'}</div></section>`;
   return html;
 }

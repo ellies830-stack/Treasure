@@ -24,6 +24,17 @@ export function patch(el, html) {
   if (el._html !== html) { el._html = html; el.innerHTML = html; }
 }
 
+// 和 patch 一樣，但保留有 data-keep 的元素（地圖、寶箱），讓動畫不會每次更新就重播。
+export function patchKeep(el, html) {
+  if (!el || el._html === html) return false;
+  const keep = {};
+  el.querySelectorAll('[data-keep]').forEach((n) => { keep[n.id + '|' + n.dataset.keep] = n; });
+  el._html = html;
+  el.innerHTML = html;
+  el.querySelectorAll('[data-keep]').forEach((ph) => { const old = keep[ph.id + '|' + ph.dataset.keep]; if (old) ph.replaceWith(old); });
+  return true;
+}
+
 export function fmtTime(ms) {
   const s = Math.max(0, Math.ceil(ms / 1000));
   return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');

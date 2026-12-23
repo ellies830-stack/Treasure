@@ -181,3 +181,43 @@ summary { cursor: pointer; color: var(--gold-d); font-weight: 700; }
 @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
 .d .reveal b.char { color: var(--ink); }
 .d .reveal .sent-card b { color: var(--c); }
+
+/* 插圖、地圖、寶箱 */
+.art svg.scene { width: 100%; height: auto; display: block; border-radius: 12px; }
+.card .art { margin: 4px 0 10px; }
+.two { display: grid; grid-template-columns: 1.25fr 1fr; gap: 2vw; align-items: center; }
+.d .art svg.scene { box-shadow: 0 8px 24px rgba(0, 0, 0, .3); border-radius: 16px; }
+.map-wrap svg.tmap { width: 100%; height: auto; display: block; }
+.d .map-wrap { margin: 1vw auto; max-width: 70vw; }
+.d.intro .map-wrap { max-width: 60vw; }
+.tmap .tok { transition: transform 1.2s cubic-bezier(.5, -.3, .4, 1.4); }
+.tmap .tok-in { animation: bob 1.6s ease-in-out infinite; }
+.tmap .tok:nth-child(2) .tok-in { animation-delay: .3s; }
+.tmap .tok:nth-child(3) .tok-in { animation-delay: .6s; }
+@keyframes bob { 50% { transform: translateY(-5px); } }
+.tmap .stop.cur .ring { fill: #ffe08a; stroke: #e0a526; stroke-width: 5; animation: pulseStop 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes pulseStop { 50% { transform: scale(1.15); } }
+.chest-wrap { display: flex; justify-content: center; }
+.chest-wrap svg.chest { width: 100%; max-width: 220px; height: auto; overflow: hidden; }
+.d .chest-wrap svg.chest { max-width: 22vw; }
+.final-two, .end-two { grid-template-columns: auto 1fr; }
+svg.chest .glow, svg.chest .treasure, svg.chest .sparks { opacity: 0; }
+svg.chest .lid, svg.chest .lock, svg.chest .glow { transform-box: fill-box; }
+svg.chest .lid { transform-origin: 0% 100%; }
+svg.chest .glow { transform-origin: 50% 50%; }
+svg.chest.closed .lock { transform-origin: 50% 0%; animation: wiggle 2.4s ease-in-out infinite; }
+@keyframes wiggle { 0%, 70%, 100% { transform: rotate(0); } 76% { transform: rotate(-10deg); } 84% { transform: rotate(9deg); } 92% { transform: rotate(-5deg); } }
+svg.chest.open .lock { animation: lockDrop .6s ease-in forwards; }
+svg.chest.open .lid { animation: lidOpen 1s .5s cubic-bezier(.3, 1.6, .5, 1) forwards; }
+svg.chest.open .treasure { animation: fadeIn .4s .8s forwards; }
+svg.chest.open .glow { animation: fadeIn .8s 1s forwards, spin 14s 1s linear infinite; }
+svg.chest.open .sparks { animation: fadeIn .3s 1.2s forwards; }
+svg.chest.open .spark { transform-box: fill-box; transform-origin: center; animation: twinkle 1.4s ease-in-out infinite; }
+svg.chest.open .spark.s1 { animation-delay: .3s; } svg.chest.open .spark.s2 { animation-delay: .6s; } svg.chest.open .spark.s3 { animation-delay: .9s; } svg.chest.open .spark.s4 { animation-delay: 1.1s; }
+@keyframes lockDrop { to { transform: translateY(70px) rotate(25deg); opacity: 0; } }
+@keyframes lidOpen { to { transform: translate(-4px, -30px) rotate(-20deg); } }
+@keyframes fadeIn { to { opacity: 1; } }
+svg.chest .glow { opacity: 0; }
+@keyframes spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+@keyframes twinkle { 50% { transform: scale(.4); opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { svg.chest.open .glow, .tmap .tok-in, .tmap .stop.cur .ring, svg.chest.closed .lock { animation: none; } svg.chest.open .glow { opacity: .8; } }
