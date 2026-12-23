@@ -5,7 +5,7 @@
 // char 是解開這一關得到的字；十個字最後要排成 finalAnswer。
 // 班上九位同學的名字，在學生看得到的文字裡各出現 4 次。
 
-export const GAME = {
+const NAMED = {
   title: 'Ellies老師的寶箱',
   titleEn: "Teacher Ellies's Treasure Chest",
   level: '當代中文課程・第一冊・第四～十五課',
@@ -287,3 +287,39 @@ export const GAME = {
     }
   ]
 };
+
+// ---------- 通用版（不用學生名字，任何班級都能玩）----------
+const STUDENTS = ['浩倫', '蒂諾', '勇發', '雙友', '夏雅', '慶紅', '汝妍', '沙環', '蓮太朗'];
+const N = STUDENTS.join('|');
+const SUSPECTS = { 浩倫: '小王', 蒂諾: '小李', 勇發: '小張', 雙友: '小陳' };
+const SPECIAL = {
+  '夏雅星期六從早上九點到中午十二點要上課。': '有一個同學星期六從早上九點到中午十二點要上課。',
+  '慶紅星期六從下午一點到三點要去打球。': '另一個同學星期六從下午一點到三點要去打球。',
+  '沙環看了新聞：明天會下雨，後天天氣很好。': '新聞說：明天會下雨，後天天氣很好。',
+  '蓮太朗也看了新聞：星期六海邊的風很大。': '新聞也說：星期六海邊的風很大。',
+  '蓮太朗每天晚上都去夜市。可是他什麼都不買，也什麼都不吃。為什麼？': '王先生每天晚上都去夜市。可是他什麼都不買，也什麼都不吃。為什麼？'
+};
+function plain(t) {
+  if (typeof t !== 'string') return t;
+  if (SPECIAL[t]) return SPECIAL[t];
+  let m = t.match(new RegExp('^(?:' + N + ')說：「(.*)」$'));
+  if (m) return m[1];
+  t = t.replace(new RegExp('^(?:' + N + ')看到：'), '');
+  for (const [a, b] of Object.entries(SUSPECTS)) t = t.split(a).join(b);
+  return t;
+}
+function deepPlain(v) {
+  if (Array.isArray(v)) return v.map(deepPlain);
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, deepPlain(x)]));
+  return plain(v);
+}
+const GENERIC = deepPlain(NAMED);
+
+export const VARIANTS = {
+  named: { label: '當代一班級版（用班上同學的名字）', game: NAMED },
+  generic: { label: '通用版（不用學生名字，任何班級都能玩）', game: GENERIC }
+};
+
+// 目前使用的版本。各頁面讀到房間設定後呼叫 setVariant()。
+export let GAME = NAMED;
+export function setVariant(v) { GAME = (VARIANTS[v] || VARIANTS.named).game; }

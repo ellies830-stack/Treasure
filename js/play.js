@@ -1,4 +1,5 @@
 import { initStore } from './store.js';
+import { setVariant } from './content.js';
 import { sceneFor, INTRO_SCENE, fillArt } from './art.js';
 import { GAME, TEAMS, AVATARS, FINAL, lkey, $, esc, param, patch, patchKeep, fmtTime, remaining, members, teamCount, derive, shuffleSeeded, speak, glossHtml, teamOf, modeBanner, ranking } from './common.js';
 
@@ -30,6 +31,7 @@ function watchRoom() {
   store.watch(code, (r) => {
     if (!r) { room = null; askCode('找不到這個房間。Room not found.'); return; }
     room = r;
+    setVariant(r.game?.variant);
     const p = r.players?.[store.uid];
     me = p && p.name ? p : null;
     if (me && !present) { present = true; store.presence(code); }

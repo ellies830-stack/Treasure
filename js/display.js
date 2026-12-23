@@ -1,4 +1,5 @@
 import { initStore } from './store.js';
+import { setVariant } from './content.js';
 import { sceneFor, INTRO_SCENE, fillArt } from './art.js';
 import { GAME, FINAL, $, esc, param, patch, patchKeep, fmtTime, remaining, derive, ranking, studentUrl, qrSvg, glossHtml, teamOf, modeBanner } from './common.js';
 
@@ -13,7 +14,7 @@ async function init() {
   code = param('room');
   if (!code) { app.innerHTML = '<div class="card">請從教師控制台按「開啟投影端」。</div>'; return; }
   app.innerHTML = `${modeBanner(store)}<div id="d-main"></div>`;
-  store.watch(code, (r) => { room = r; render(); });
+  store.watch(code, (r) => { room = r; setVariant(r?.game?.variant); render(); });
   setInterval(() => {
     const el = $('#timer');
     if (!el || !room) return;

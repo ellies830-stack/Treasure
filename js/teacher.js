@@ -1,4 +1,5 @@
 import { initStore } from './store.js';
+import { setVariant, VARIANTS } from './content.js';
 import { GAME, TEAMS, FINAL, lkey, $, esc, param, patch, fmtTime, remaining, members, teamCount, derive, ranking, studentUrl, qrSvg, teamOf, modeBanner } from './common.js';
 
 const app = $('#app');
@@ -25,6 +26,9 @@ function home(msg = '') {
     <h1>${esc(GAME.title)}</h1>
     <p class="muted">${esc(GAME.titleEn)} · ${esc(GAME.level)}</p>
     ${msg ? `<p class="error">${esc(msg)}</p>` : ''}
+    <label>題目版本
+      <select id="variant">${Object.entries(VARIANTS).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('')}</select>
+    </label>
     <label>隊伍數量
       <select id="teamCount">${[2, 3, 4, 5, 6].map((n) => `<option ${n === 3 ? 'selected' : ''}>${n}</option>`).join('')}</select>
     </label>
@@ -37,7 +41,7 @@ async function create() {
   const n = Number($('#teamCount').value) || 3;
   let c;
   for (let i = 0; i < 20; i++) { c = String(Math.floor(10000 + Math.random() * 90000)); if (!(await store.exists(c))) break; }
-  await store.set(c, { owner: store.uid, created: store.TS, game: { phase: 'lobby', level: -1, levelKey: '', status: 'idle', teamCount: n } });
+  await store.set(c, { owner: store.uid, created: store.TS, game: { phase: 'lobby', level: -1, levelKey: '', status: 'idle', teamCount: n, variant: $('#variant').value } });
   localStorage.setItem(LAST, c);
   history.replaceState(null, '', '?room=' + c);
   open(c);
@@ -51,6 +55,7 @@ function open(c) {
     if (!r) { localStorage.removeItem(LAST); history.replaceState(null, '', location.pathname); home('找不到房間 ' + c + '，請建立新房間。'); return; }
     if (r.owner !== store.uid) { home('這個房間不是用這台電腦建立的，不能控制。'); return; }
     room = r;
+    setVariant(r.game?.variant);
     localStorage.setItem(LAST, c);
     render();
   });
@@ -149,6 +154,7 @@ const act = {
     uids.forEach((id, i) => { u[`players/${id}/team`] = i % teamCount(room); });
     up(u);
   },
+  variant: (el) => up({ 'game/variant': el.value }),
   lockTeams: () => up({ 'game/teamsLocked': !g().teamsLocked }),
   soup: (el) => store.set(`${code}/soupA/${el.dataset.id}`, el.dataset.a),
   csv: exportCsv
@@ -188,7 +194,7 @@ function render() {
   const game = g();
   const teams = derive(room);
   patch($('#t-head'), `<header class="t-head">
-    <div><span class="brand">🗝️ ${esc(GAME.title)}</span><span class="code">房間 ${esc(code)}</span></div>
+    <div><span class="brand">🗝️ ${esc(GAME.title)}</span><span class="code">房間 ${esc(code)}</span> <span class="tag">${(game.variant || 'named') === 'generic' ? '通用版' : '當代一班級版'}</span></div>
     <div class="row">
       <button class="btn" data-act="display">🖥️ 開啟投影端</button>
       <button class="btn" data-act="copyLink">🔗 複製學生連結</button>
@@ -213,6 +219,7 @@ function mainHtml(game, teams) {
     return `<section class="card">
       <h2>等待學生加入</h2>
       <p>學生掃投影端的 QR Code，或輸入房間代碼 <b>${esc(code)}</b>。學生加入時自己選隊伍。</p>
+      <label>題目版本 <select data-act="variant">${Object.entries(VARIANTS).map(([k, v]) => `<option value="${k}" ${(game.variant || 'named') === k ? 'selected' : ''}>${esc(v.label)}</option>`).join('')}</select></label>
       <div class="row"><button class="btn" data-act="shuffle">🔀 隨機平均分組</button>
       <button class="btn" data-act="lockTeams">${game.teamsLocked ? '🔓 開放學生換隊' : '🔒 鎖定隊伍'}</button></div>
       ${lobbyTeams(teams)}
